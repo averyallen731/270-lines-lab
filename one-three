@@ -1,0 +1,36 @@
+import torch
+from torch import tensor
+
+
+def create_feature_matrix(N, D):
+    column_one = torch.ones(N,1) # all ones
+    rest_of_columns = 2*torch.rand(N,D-1)-1 # .rand() produces values between 0 and 1. 
+                                            # To make these between -1 and 1, we multiply by 2 and subtract 1
+    feature_matrix = torch.cat((column_one, rest_of_columns), 1)
+    return feature_matrix
+
+def create_gold_parameter_vector(X, k):
+    D = X.shape[1]
+    parameter_vector = 2*k*torch.rand(D)-k  # .rand() produces values between 0 and 1. 
+                                            # To make these between -k and k, we multiply by 2k and subtract k
+    return parameter_vector
+
+def create_ideal_response_vector(X, theta, sigma_noise):
+   # theta.unsqueeze(1) allows matrix multiplication between X and theta
+   # torch.normal() with size = X.shape[0], 1 allows us to add noise to each part of the vector.
+    ideal_response_vector = X @ theta.unsqueeze(1) + torch.normal(0.0, sigma_noise, size =(X.shape[0],1))
+    
+    return ideal_response_vector.squeeze()
+
+def create_regression_data(N, D, k, sigma_noise):
+    X = create_feature_matrix(N,D)
+    theta_gold = create_gold_parameter_vector(X, k)
+    y = create_ideal_response_vector(X, theta_gold, sigma_noise)
+    return X, y, theta_gold 
+
+X = create_feature_matrix(3,5)
+theta = create_gold_parameter_vector(X, 10)
+ideal = create_ideal_response_vector(X, theta, 0.1)
+print(ideal)
+
+#print(create_regression_data(3, 5, 10, 0.1))
